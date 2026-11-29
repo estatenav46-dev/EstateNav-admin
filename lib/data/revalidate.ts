@@ -1,13 +1,23 @@
+/** The live website. Always refreshed in production, whatever the settings say. */
+const LIVE_WEBSITE = 'https://www.estatenav.in';
+
 /**
  * Asks the public website to refresh its cached pages (its /api/revalidate route).
  * Targets WEBSITE_URL or NEXT_PUBLIC_SITE_URL, plus http://localhost:3000 while developing, so
- * a locally running website updates too. Returns true when at least one website confirmed.
+ * a locally running website updates too. In production the live website is always included and
+ * localhost addresses are ignored: a setting left at localhost (or pointing at the admin itself)
+ * silently stopped admin saves from reaching estatenav.in. Returns true when at least one website
+ * confirmed.
  */
 export async function triggerWebsiteRevalidation(tag?: string, path?: string): Promise<boolean> {
   const targets = new Set<string>();
-  const configured = process.env.WEBSITE_URL || process.env.NEXT_PUBLIC_SITE_URL;
-  if (configured) targets.add(configured.replace(/\/$/, ''));
-  if (process.env.NODE_ENV === 'development' || !configured) targets.add('http://localhost:3000');
+  const production = process.env.NODE_ENV === 'production';
+  const configured = (process.env.WEBSITE_URL || process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/$/, '');
+  const usable = configured && !(production && /localhost|127\.0\.0\.1|admin\./i.test(configured));
+  if (usable) targets.add(configured);
+  if (production) targets.add(LIVE_WEBSITE);
+  if (!production || !usable) targets.add('http://localhost:3000');
+  if (production) targets.delete('http://localhost:3000');
 
   const params = new URLSearchParams();
   if (tag) params.set('tag', tag);
