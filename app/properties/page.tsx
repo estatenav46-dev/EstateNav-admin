@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Plus } from 'lucide-react';
+import { Download, Plus } from 'lucide-react';
 import { requireAuth } from '@/lib/auth/session';
 import { listProperties, listCorridors, listDevelopers } from '@/lib/data/api';
 import { AdminShell } from '@/components/layout/AdminShell';
@@ -35,10 +35,16 @@ export default async function PropertiesPage({ searchParams }: { searchParams: R
             <h1 className="text-[1.65rem] font-semibold tracking-tight text-ink">Property listings</h1>
             <p className="mt-0.5 text-sm text-ink-muted">Bengaluru projects: pricing, unit types, floor plans, documents and verification details.</p>
           </div>
-          <Link href="/properties/new" className="btn-primary w-full sm:w-auto">
-            <Plus className="h-4 w-4" />
-            <span>Post new property</span>
-          </Link>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <a href="/api/properties/export" download className="btn-secondary w-full sm:w-auto" title="Excel file: partner and project names of everything live on the website">
+              <Download className="h-4 w-4" />
+              <span>Download listed properties</span>
+            </a>
+            <Link href="/properties/new" className="btn-primary w-full sm:w-auto">
+              <Plus className="h-4 w-4" />
+              <span>Post new property</span>
+            </Link>
+          </div>
         </div>
 
         <BulkPropertyUpload developers={developers} />
