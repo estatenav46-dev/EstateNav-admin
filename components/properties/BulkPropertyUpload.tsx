@@ -310,8 +310,8 @@ export function BulkPropertyUpload({ developers, defaultOpen = false }: { develo
           {(phase === 'idle' || phase === 'reading') && (
             <>
               <ol className="grid gap-2 text-2xs text-ink-muted sm:grid-cols-3">
-                <li className="rounded-lg bg-surface-2/60 p-2.5"><span className="font-semibold text-ink">1. Fill the template.</span> Download it, then attach it with the brochure, cost sheet and floor-plan book to an AI tool together with the copied prompt, or fill it yourself.</li>
-                <li className="rounded-lg bg-surface-2/60 p-2.5"><span className="font-semibold text-ink">2. Photos.</span> Put a public Google Drive folder, ZIP or project-page link in <code>media_folder_link</code>, or attach images below (file names in the sheet, or a folder per project_key).</li>
+                <li className="rounded-lg bg-surface-2/60 p-2.5"><span className="font-semibold text-ink">1. Fill the template.</span> Download it. Give an AI tool the template, the developer&apos;s Google Drive link and the copied prompt. It returns the filled Excel and an images folder. Or fill it yourself.</li>
+                <li className="rounded-lg bg-surface-2/60 p-2.5"><span className="font-semibold text-ink">2. Photos.</span> Choose the Excel, then <strong>Attach a folder</strong> and pick the whole <code>images</code> folder (one sub-folder per project_key). Or put a public Google Drive folder link in <code>media_folder_link</code>.</li>
                 <li className="rounded-lg bg-surface-2/60 p-2.5"><span className="font-semibold text-ink">3. Check and import.</span> You see every project, its units and any problems before anything is saved. New listings are saved as drafts unless the sheet says published; publish them all with one click at the end.</li>
               </ol>
 

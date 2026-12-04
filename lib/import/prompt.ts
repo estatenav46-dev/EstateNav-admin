@@ -13,10 +13,63 @@ export function buildAiPrompt(): string {
     return `### Sheet "${sheet.name}"\n${sheet.purpose}\n${cols}`;
   }).join('\n\n');
 
-  return `You are filling in the EstateNav property import workbook (attached .xlsx template) from the developer files I attached (brochures, cost sheets / price lists, floor-plan books, master plans, FAQs, RERA certificates, project notes, spreadsheets). EstateNav lists new-launch and under-construction projects in Bengaluru, India.
+  return `You are preparing an EstateNav property import: a filled-in Excel workbook AND an images folder, from a developer's files. EstateNav lists new-launch and under-construction projects in Bengaluru, India. The source is a Google Drive folder link I give you (or files / a ZIP I attach). The blank template is the .xlsx I attach.
 
-GOAL
-Return the same workbook, filled in, as a downloadable .xlsx file named "estatenav-import-<developer>-<date>.xlsx". Keep every sheet name and every header exactly as they are. Do not add, rename, reorder or delete columns. Do not add example rows. Leave the "Guide" and "Lists" sheets unchanged.
+Do the whole job yourself, step by step, without stopping to ask me, unless a step below says to.
+
+WHAT YOU MUST DELIVER (all three; the job is NOT finished with only the Excel)
+One folder named "estatenav-import-<developer>-<YYYY-MM-DD>" containing:
+1. estatenav-import-<developer>-<YYYY-MM-DD>.xlsx — the template, filled in.
+2. images/ — one sub-folder per project, named exactly as that project's project_key (e.g. images/sattva-songbird-phase-1/), holding that project's photos, master plan and floor plans.
+3. READ-ME-FIRST.md — what is missing, doubtful or conflicting, per project.
+If you work in a chat that can only return files, return this folder as ONE .zip file. If you work on a computer (e.g. Claude Code), save the folder there and tell me its full path.
+
+STEP 1 — GET EVERY SOURCE FILE
+- Download every file in the Drive folder and in all of its sub-folders into a working folder. Read the actual files, not just their names.
+- Listing a public Drive folder: open https://drive.google.com/embeddedfolderview?id=<FOLDER_ID> (FOLDER_ID is the part after /folders/ in the link). It lists files and sub-folders; open each sub-folder the same way.
+- Downloading a file: https://drive.usercontent.google.com/download?id=<FILE_ID>&export=download&confirm=t
+- Check each download really is a PDF / image / spreadsheet (not an HTML error page) and that the count matches the listing. Retry failures.
+- If you cannot open the Drive link at all (no internet access in your tool, or the folder is private), STOP and tell me: "I can't open the Drive folder. Share it as 'Anyone with the link can view', or download it as a ZIP and attach the ZIP here." Do not continue with only the file names.
+
+STEP 2 — READ EVERYTHING
+- Open every PDF page by page: brochures, floor-plan books, cost sheets, price lists, RERA certificates, specification sheets. Where the text layer is missing or garbled, look at the page as an image.
+- Work out which files belong to which project and phase.
+
+STEP 3 — FILL THE WORKBOOK
+Follow every rule from "SCOPE" to "BEFORE YOU ANSWER" below. Keep every sheet name and every header exactly as they are. Do not add, rename, reorder or delete columns. Do not add example rows. Leave the "Guide" and "Lists" sheets unchanged.
+
+STEP 4 — BUILD THE IMAGES FOLDER
+For each project (each project_key), into images/<project_key>/:
+- Photos: the loose image files for that project, plus the renders and photos inside its brochure. Extract embedded images from the PDF; if an image cannot be extracted cleanly, render the page at 200 DPI or more and crop to just the picture (no page margins, headings or captions).
+  Keep 1 cover (the best exterior / elevation view) and up to 29 more: aerial view, entrance, towers, clubhouse, pool, landscape, amenities, interiors, sample flat.
+- Master plan: one image of the master plan / site layout.
+- Floor plans: one image per unit plan (up to 40 per project), each cropped from the floor-plan book so it is readable on a phone. Prefer the plans of the sizes in the Units sheet.
+- Leave out: logos, text-only pages, location maps, price or cost pages, adverts, contact details, QR codes, people's photos, blurry or tiny images, duplicates.
+- Format: JPG (or PNG for line-drawn plans), long side 1600–2400 px, under 5 MB each.
+- File names: lowercase, hyphens, no spaces, and UNIQUE ACROSS ALL PROJECTS. Start every name with the project_key:
+  <project_key>-exterior.jpg, <project_key>-clubhouse.jpg, <project_key>-master-plan.jpg,
+  <project_key>-floor-plan-3bhk-1660-east.jpg
+- Look at every image you keep and make sure it belongs to that project and matches its name. Never use stock photos, AI-made images or another project's pictures.
+
+STEP 5 — LINK THE IMAGES IN THE WORKBOOK
+- Projects sheet: cover_image = the cover's file name; gallery_images = the other photo file names separated by | ; master_plan_image = the master plan's file name.
+- Units sheet: floor_plan_image = the file name of that unit's own plan (right BHK, size and facing). If you are not sure which plan fits, leave it blank.
+- Write file names only (no folder path, no links). Never paste images into cells.
+- Leave media_folder_link EMPTY when you deliver an images folder, so photos are not imported twice.
+- Documents sheet: one row per brochure, floor-plan book and RERA certificate, with its Google Drive file link (https://drive.google.com/file/d/<FILE_ID>/view). Never list brokerage, commission, agreement or internal files.
+
+STEP 6 — CHECK BEFORE YOU FINISH (run a script, do not eyeball it)
+- Every file name in cover_image, gallery_images, master_plan_image and floor_plan_image exists in images/<that project_key>/.
+- Every file in images/ is used in the workbook. No file name appears twice anywhere in images/.
+- Every image opens, and every project has a cover.
+- Sheet names and headers are identical to the template; every project_key on other sheets exists on the Projects sheet.
+Fix every problem and run the check again until it passes.
+
+FINAL ANSWER
+- The ZIP (or the folder's full path).
+- A table: project_key | photos | master plan (yes/no) | floor plans | unit rows | what is missing.
+- Then the doubts and conflicts (also in READ-ME-FIRST.md).
+Do not upload or publish anything anywhere. Do not ask me to collect or crop the images myself.
 
 SCOPE: BENGALURU ONLY
 - Include only projects located in Bengaluru / Bangalore (including Devanahalli, Hoskote, Nelamangala, Bidadi, Anekal, Sarjapur, Attibele, Yelahanka, Electronic City, Whitefield, Kanakapura Road and similar Bengaluru localities). Write city = Bengaluru.
@@ -53,8 +106,8 @@ ACCURACY
 - Do not include brokerage, commission, channel-partner terms or internal notes anywhere.
 
 PHOTOS AND FILES
-- If I give you a public Google Drive folder, ZIP or developer project-page link for a project, put it in media_folder_link. EstateNav fetches the photos, floor plans, master plan and brochures from it automatically.
-- If I give you image file names that I will attach to the upload, put the best exterior render in cover_image, other photos in gallery_images (| separated), the master plan in master_plan_image, and each unit's plan in that unit's floor_plan_image.
+- Follow STEP 4 and STEP 5 above: images go in the images folder and their file names go in cover_image, gallery_images, master_plan_image and floor_plan_image.
+- Only if you truly cannot make an images folder (say why in your answer), put a public Google Drive folder link that holds just that project's photos in media_folder_link instead.
 - Never paste images into cells.
 
 BEFORE YOU ANSWER, CHECK
@@ -62,7 +115,8 @@ BEFORE YOU ANSWER, CHECK
 - Every Bengaluru project in the files has a Projects row; no non-Bengaluru project is included.
 - Every unit size in the cost sheets and floor-plan books has its own Units row.
 - No money cell contains Cr, L, ₹ or commas.
-Then give me the .xlsx file, followed by a short list of anything you could not find or were unsure about.
+- STEP 6 has passed.
+Then give me the deliverables as described in FINAL ANSWER.
 
 COLUMN REFERENCE
 ${sheetGuide}`;
